@@ -1,0 +1,17 @@
+# SwiftFormat config
+# https://github.com/nicklockwood/SwiftFormat
+
+# Swift version for deterministic formatting
+--swift-version 6.0
+
+# 4-space indentation
+--indent 4
+
+# 120-char line length
+--max-width 120
+
+# Strip trailing whitespace
+--trim-whitespace always
+
+# No file header auto-generation (we use SPDX headers manually)
+--header strip

@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: no-ui-frameworks-in-core
+language: Swift
+message: "Core must stay pure — no AppKit/SpriteKit/AVFoundation imports. Use Rendering/, Audio/, or App/ instead."
+note: |
+  The primary architectural boundary for MeowBuddy. Core must not import any UI
+  or media framework — it is the pure, testable brain. This rule has no in-source
+  disable mechanism, unlike SwiftLint's `// swiftlint:disable`. See
+  docs/ARCHITECTURE.md §4.
+rule:
+  kind: import_declaration
+  regex: ^(?:@_exported\s+)?import\s+(AppKit|SpriteKit|AVFoundation|UIKit|SwiftUI|WebKit|ScreenCaptureKit|CoreGraphics|CoreAnimation)\b.*$
+files:
+  - "Core/**/*.swift"
+severity: error

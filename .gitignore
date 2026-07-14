@@ -29,6 +29,7 @@ Package.resolved
 
 # Agent skills — repo-local, env-specific, not committed
 .claude/skills/
+.agents/
 
 # Agent environment config — env-specific, not committed
 .claude/settings.json

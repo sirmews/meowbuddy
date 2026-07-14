@@ -61,7 +61,7 @@ This document is the single source of truth for structure, boundaries, tooling, 
 └─────────────────────────────────────────────────────┘
 ```
 
-**Why two targets, not folders:** `import SpriteKit` inside `MeowBuddyCore` is a **compile error** because SpriteKit is not linked to the Core target. An agent cannot bypass this with `// swiftlint:disable` or a clever import — the compiler refuses it. This is the Swift equivalent of navi-code's compiler-enforced package boundaries, achieved with two XcodeGen targets (well under the NativeFirst ~5k-line threshold where SPM package splits pay off). Folder-only boundaries were rejected because they rely on a regex linter an agent can disable.
+**Why two targets — test isolation, not purity:** The two targets exist so `MeowBuddyCore` can be tested as fast host-less logic tests (`@testable import MeowBuddyCore` without launching the app). They do **not** enforce framework purity: Swift *system* frameworks (SpriteKit, AppKit, AVFoundation) ship in the macOS SDK and are importable from any target — `import SpriteKit` compiles in Core regardless of target linking, and a static library's symbols resolve through the app's links. So the compiler cannot enforce "no SpriteKit in Core" the way navi-code's TS compiler enforces package boundaries. Purity is enforced by ast-grep + a Core build-phase script (see §4), not by the target split.
 
 **Dependency rule (one-way):** `MeowBuddy` → `MeowBuddyCore`. Core never imports the app. Core contains zero `AppKit`/`SpriteKit`/`AVFoundation` references. Core is tested via `@testable import MeowBuddyCore` with no UI mocking.
 
@@ -73,13 +73,14 @@ Boundaries are enforced redundantly, strongest layer first:
 
 | Layer | Tool | What it catches | Strength |
 |---|---|---|---|
-| **Compiler** | XcodeGen target framework linking | `import SpriteKit` in Core | Hard — compile error |
+| **AST rules** | ast-grep (the "AST grep equivalent") | `import SpriteKit/AppKit/AVFoundation` in `Core/`; other architectural patterns | Hard gate — runs in pre-commit + CI; **not** disable-able in-source |
+| **Build script** | Core pre-build purity script (in `project.yml`) | Forbidden UI-framework imports in `Core/` | Hard — fails the Xcode build on every local build; in-source undisable |
 | **Type system** | Swift 6 `targeted` concurrency, `Sendable` | Data races, isolation violations | Hard — compile error |
-| **Linter** | SwiftLint (realm), `--strict`, custom rules | `print()`, force-unwrap, file-length, framework imports outside owning folder | Soft — agent can disable, but CI blocks |
+| **Linter** | SwiftLint (realm), `--strict`, custom rules | `print()`, force-unwrap, file-length, general quality | Soft — in-editor, disable-able; CI blocks |
 | **Formatter** | SwiftFormat (nicklockwood) | Style drift, import ordering | Soft — auto-fixed on commit |
 | **Governance** | `AGENTS.md` + agent skills | Architectural slop decisions | Convention — read by the agent |
 
-The SwiftLint import-ban rules are a **secondary** belt-and-suspenders layer; the primary Core-purity boundary is the compile error. Do not rely on SwiftLint alone for boundary enforcement.
+The compiler does **not** enforce framework-import boundaries for Swift system frameworks (they are in the macOS SDK and importable from any target). The real architectural gate is **ast-grep + the Core build-phase purity script** — both run in the pipeline and cannot be silenced with an in-source `// swiftlint:disable`. SwiftLint remains the readable, in-editor linter for general quality, but it is not the boundary enforcer.
 
 ## 5. Project generation
 
@@ -116,7 +117,7 @@ These are silent defaults made explicit by the adversarial review. Each is a del
 
 - **macOS 14 deployment target** — cuts off Sonoma-and-below users. Chosen for `@Observable` (needs 14+); App Store users skew recent. Revisit only if market data shows meaningful pre-Sonoma demand.
 - **`targeted` not `complete` concurrency** — `complete` is noisy with AppKit + timers + SpriteKit. `targeted` catches real races without slowing early dev. Promote to `complete` once the surface stabilizes.
-- **Two targets, not SPM packages** — compiler-enforced Core purity at 2 targets, below the NativeFirst ~5k-line threshold where package splits pay off. Revisit SPM split only if the codebase crosses ~5k lines or gains a second app target.
+- **Two targets for test isolation, not purity** — `MeowBuddyCore` as a static library enables fast host-less logic tests. Framework purity is enforced by ast-grep + a build-phase script, not the target split (Swift system frameworks are importable from any target). Revisit SPM only if the codebase crosses ~5k lines or gains a second app target.
 - **XcodeGen over hand-maintained `.xcodeproj`** — adds a tool + `xcodegen generate` step, but eliminates `.pbxproj` merge conflicts and agent corruption. Worth it for an agentic workflow on a project the user doesn't hand-edit in Xcode often.
 - **SwiftFormat over apple/swift-format** — more configurable (Biome-like), de-facto standard across shipped Swift 6 menu-bar apps in research. apple/swift-format is the official alternative.
 - **Repo-local, gitignored agent skills** — env-isolation at the cost of a fresh clone needing `scripts/bootstrap`. Chosen to avoid leaking environment-specific details into version control.

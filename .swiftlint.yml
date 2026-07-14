@@ -1,0 +1,75 @@
+# SwiftLint config
+# https://github.com/realm/SwiftLint
+
+# Opt-in rules worth enabling
+opt_in_rules:
+  - force_unwrapping
+  - empty_count
+  - file_length
+  - type_body_length
+  - function_body_length
+  - implicitly_unwrapped_optional
+  - overridden_super_call
+  - private_outlet
+  - unneeded_parentheses_in_closure_argument
+  - vertical_whitespace_closing_braces
+  - vertical_whitespace_opening_braces
+
+# Rules disabled for early-stage noise
+disabled_rules:
+  - trailing_whitespace  # SwiftFormat owns this
+  - todo  # We use TODO comments intentionally
+  - type_name  # Relax until we have naming conventions locked
+
+# Where to run
+included:
+  - Core
+  - App
+  - Rendering
+  - Audio
+  - Shared
+  - Tests
+
+excluded:
+  - DerivedData
+  - .build
+  - .swiftpm
+
+# Custom rules — secondary readable layer. The PRIMARY boundary is ast-grep +
+# the Core build-phase purity script (see docs/ARCHITECTURE.md §4). SwiftLint
+# is disable-able in-source, so it is a backstop, not the gate.
+custom_rules:
+  no_print_in_shipping:
+    name: "No print() in shipping code"
+    regex: '\bprint\s*\('
+    match_kinds: [identifier]
+    message: "Use AppLogger (os.Logger) instead of print(). See Shared/AppLogger.swift."
+    severity: error
+    does_not_apply_to_test_targets: true
+
+  no_force_unwrap:
+    name: "No force-unwrap"
+    regex: '!\s*$|\)\s*!'
+    message: "Avoid force-unwrapping; handle optionals explicitly."
+    severity: warning
+
+# Analyzer rules (run with --strict in CI)
+analyzer_rules:
+  - unused_declaration
+  - unused_import
+
+# Thresholds
+file_length:
+  warning: 400
+  error: 600
+
+type_body_length:
+  warning: 300
+  error: 500
+
+function_body_length:
+  warning: 60
+  error: 120
+
+# Strict mode in CI: any warning fails
+# (invoked as `swiftlint --strict`)

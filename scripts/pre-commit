@@ -1,0 +1,38 @@
+#!/bin/bash
+# scripts/pre-commit
+#
+# Repo-managed pre-commit hook. Installed by scripts/install-hooks into .git/hooks/.
+# Runs the quality gate on staged Swift files:
+#   1. SwiftFormat auto-fix
+#   2. SwiftLint --strict
+#   3. ast-grep (Core purity)
+# If any step fails, the commit is blocked.
+set -euo pipefail
+
+STAGED=$(git diff --cached --name-only --diff-filter=ACM -- '*.swift' || true)
+
+if [ -z "$STAGED" ]; then
+  echo "ℹ️  No staged Swift files — skipping pre-commit checks."
+  exit 0
+fi
+
+echo "🧹 SwiftFormat (auto-fix)…"
+mint run swiftformat --quiet $STAGED
+
+echo "✒️  SwiftLint (strict)…"
+mint run swiftlint --strict --quiet $STAGED
+
+echo "🔍 ast-grep (Core purity)…"
+ast-grep scan --rule ast-grep/rules/no-ui-frameworks-in-core.yml --quiet || {
+  echo "❌ ast-grep found architectural violations. Commit blocked."
+  exit 1
+}
+
+# Re-stage any files SwiftFormat modified.
+CHANGED=$(git diff --name-only -- '*.swift' || true)
+if [ -n "$CHANGED" ]; then
+  git add $STAGED
+  echo "↩️  Re-staged formatted files."
+fi
+
+echo "✅ pre-commit checks passed."
