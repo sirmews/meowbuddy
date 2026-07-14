@@ -18,6 +18,7 @@ meowbuddy/
 ├── docs/
 │   ├── ARCHITECTURE.md          # canonical — structure, boundaries, tooling
 │   ├── DOCUMENTATION.md         # canonical — this file; the doc system itself
+│   ├── ROADMAP.md               # living — v1 scope, status, what's next
 │   └── research/                # living — strategy reference, NOT binding
 │       ├── README.md            # living — index + YAML schema for competitor files
 │       ├── synthesis.md         # living — gap analysis, differentiators
@@ -84,9 +85,10 @@ last_updated: YYYY-MM-DD
 
 Canonical docs are few and stable. Adding a new canonical doc is a deliberate act — ask whether it truly needs to be binding, or whether it belongs as a living doc.
 
-### Living docs — `docs/research/` and `.ai/`
+### Living docs — `docs/research/`, `docs/ROADMAP.md`, and `.ai/`
 
 - `docs/research/` — the strategy reference tree. Indexed by `docs/research/README.md`. Competitor files carry the competitor YAML schema. This entire subtree is `status: living-document`.
+- `docs/ROADMAP.md` — the v1 roadmap: scope, phase status, what's done and what's next. Updated as milestones complete. Source of scope truth is the product plan; the roadmap tracks progress against it.
 - `.ai/memory.md` — append-only dated decision log (BrewUI style). New entries are appended with a `## YYYY-MM-DD — Topic` header; history is never deleted. This captures the *why over time*; `ARCHITECTURE.md` captures the *current state*.
 
 ### Ephemeral docs — tool-managed, not committed
@@ -131,6 +133,7 @@ If a living doc reveals a decision that should be binding, promote it: write the
 | Capture competitor research | `docs/research/competitors/<group>/<slug>.md` | living |
 | Analyze the market gap | `docs/research/synthesis.md` | living |
 | Track risks | `docs/research/risks.md` | living |
+| Track v1 progress | `docs/ROADMAP.md` | living |
 | Justify pricing | `docs/research/pricing-context.md` | living |
 | Plan a unit of work | a plan (via `create_plan` tool) | ephemeral |
 | Scratch an idea | scratch / draft | ephemeral |

@@ -62,3 +62,12 @@
 - Repo: `sirmews/meowbuddy` (public), SSH remote, `main` branch.
 - Initial commit: docs only (architecture, documentation guide, research tree).
 - `.gitignore` excludes `.xcodeproj`, `.claude/skills/`, `.claude/settings.json`, build outputs.
+
+## 2026-07-14 — Roadmap doc created (`docs/ROADMAP.md`)
+
+- Added `docs/ROADMAP.md` as a **living** doc to track v1 scope, phase status, and what's next.
+- Motivation: `.ai/memory.md` is a decision log (why over time), plans are ephemeral, and `ARCHITECTURE.md` is current code state — nothing tracked project progress, risking drift.
+- Scope truth comes from the product plan (`ae80a3b1`); the roadmap tracks progress against it, phase by phase.
+- Wired into `docs/DOCUMENTATION.md`: file tree, living-docs section, and quick-reference table.
+- Status convention: ✅ complete, 🚧 in progress, ⬜ not started, ⛔ blocked.
+- Phase 0 (foundation & governance) marked complete; Phases 1–5 not started.
