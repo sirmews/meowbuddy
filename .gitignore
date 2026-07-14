@@ -1,0 +1,40 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode (generated via XcodeGen — project.yml is the source of truth)
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+build/
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Mint (version-pinned tooling cache)
+.mint/
+
+# Agent skills — repo-local, env-specific, not committed
+.claude/skills/
+
+# Agent environment config — env-specific, not committed
+.claude/settings.json
+
+# Build outputs
+*.dSYM
+*.app
+*.dmg
+*.ipa
